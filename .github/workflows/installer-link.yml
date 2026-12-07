@@ -1,0 +1,31 @@
+name: Stable installer link
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  attach:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ github.event.release.tag_name }}
+    steps:
+      - name: Attach the versioned installer under its permanent download name
+        shell: bash
+        run: |
+          set -eu
+          tag=${RELEASE_TAG:-$(gh release view --json tagName --jq .tagName)}
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          file="MarstekOverlaySetup-${tag#v}.exe"
+          gh release download "$tag" --pattern "$file"
+          cp "$file" MarstekOverlaySetup.exe
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq MarstekOverlaySetup.exe; then
+            gh release download "$tag" --pattern MarstekOverlaySetup.exe --dir existing
+            cmp MarstekOverlaySetup.exe existing/MarstekOverlaySetup.exe
+          else
+            gh release upload "$tag" MarstekOverlaySetup.exe
+          fi

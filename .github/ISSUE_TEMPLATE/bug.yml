@@ -1,0 +1,39 @@
+name: "Bug report / Помилка"
+description: Report unexpected behavior in the overlay.
+body:
+  - type: input
+    id: version
+    attributes:
+      label: "Overlay version / Версія оверлею"
+    validations:
+      required: true
+  - type: input
+    id: station
+    attributes:
+      label: "Station model / Модель станції"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: "Firmware version, if known / Версія прошивки, якщо відома"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce / Як відтворити"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: "Expected and actual result / Очікуваний та фактичний результат"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: "Diagnostic report / Діагностичний звіт"
+      description: "Paste from ⋯ → Station → Copy diagnostic report. / Вставте з ⋯ → Станція → Копіювати діагностичний звіт."
+      render: json

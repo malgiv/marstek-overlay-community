@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <Compile Include="Setup.cs;Localization.cs;Installation.cs" />
+    <ProjectReference Include="MarstekOverlay.csproj" ReferenceOutputAssembly="false" />
+    <EmbeddedResource Include="bin/MarstekOverlay/$(Configuration)/$(TargetFramework)/MarstekOverlay.exe"
+                      LogicalName="MarstekOverlay.exe" />
+  </ItemGroup>
+</Project>

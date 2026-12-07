@@ -1,0 +1,93 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, 'feature/**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build MarstekOverlay.sln --configuration Release -m:1
+      - name: Check overlay startup with fresh and existing settings
+        shell: powershell
+        run: |
+          $setup = Resolve-Path bin/MarstekOverlaySetup/Release/net48/MarstekOverlaySetup.exe
+          $payload = [Reflection.Assembly]::LoadFile($setup.Path).GetManifestResourceStream('MarstekOverlay.exe')
+          $folder = Join-Path $env:RUNNER_TEMP 'Marstek Overlay smoke test'
+          New-Item -ItemType Directory -Path $folder | Out-Null
+          $exe = Join-Path $folder 'MarstekOverlay.exe'
+          $file = [IO.File]::Create($exe)
+          try { $payload.CopyTo($file) } finally { $file.Dispose(); $payload.Dispose() }
+
+          $data = Join-Path $env:LOCALAPPDATA 'MarstekOverlay'
+          function Check-Startup($scenario) {
+            $process = Start-Process $exe -ArgumentList '--smoke-test' -WorkingDirectory $folder -PassThru
+            try {
+              if (!$process.WaitForExit(15000)) {
+                $process.Kill()
+                throw "The overlay timed out during startup ($scenario)."
+              }
+              if ($process.ExitCode -ne 0) {
+                $log = Join-Path $data 'startup-error.log'
+                if (Test-Path $log) { Get-Content $log | Write-Host }
+                throw "The overlay exited with code $($process.ExitCode) ($scenario)."
+              }
+            } finally { $process.Dispose() }
+          }
+
+          Check-Startup 'fresh settings'
+          $settings = Join-Path $data 'windows-settings.json'
+          $legacy = '{"Host":"127.0.0.1","Port":32123,"Reserve":12,"Position":{"IsEmpty":false,"X":150,"Y":90}}'
+          Set-Content -LiteralPath $settings -Value $legacy -Encoding Ascii
+          $hud = [Reflection.Assembly]::LoadFile($exe).GetType('Hud', $true)
+          $loadSettings = $hud.GetMethod('LoadSettings', [Reflection.BindingFlags]'NonPublic,Static')
+          $saved = $loadSettings.Invoke($null, @())
+          if ($saved.Host -ne '127.0.0.1' -or $saved.Port -ne 32123 -or $saved.Reserve -ne 12 -or
+              $saved.Position.X -ne 150 -or $saved.Position.Y -ne 90) {
+            throw 'The existing station settings or window position were lost.'
+          }
+          Check-Startup 'saved window position'
+          & ./tests/connection-smoke.ps1 -OverlayExe $exe
+      - name: Install over the public 1.5.1 baseline
+        timeout-minutes: 2
+        shell: powershell
+        run: |
+          $setup = Resolve-Path bin/MarstekOverlaySetup/Release/net48/MarstekOverlaySetup.exe
+          & ./tests/upgrade-smoke.ps1 -SetupExe $setup.Path
+      - name: Prepare versioned binaries
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props -Raw
+          $version = $props.Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag $env:GITHUB_REF_NAME does not match project version $version."
+          }
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item bin/MarstekOverlaySetup/Release/net48/MarstekOverlaySetup.exe "dist/MarstekOverlaySetup-$version.exe"
+          Copy-Item bin/MarstekOverlay/Release/net48/MarstekOverlay.exe "dist/MarstekOverlay-$version.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marstek-overlay-windows
+          path: dist/*.exe
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: appearance-previews
+          path: |
+            ${{ runner.temp }}/CompactRows.png
+            ${{ runner.temp }}/ThinStrip.png
+            ${{ runner.temp }}/Settings.png
+          if-no-files-found: error

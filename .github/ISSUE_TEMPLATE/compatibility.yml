@@ -1,0 +1,33 @@
+name: "Station compatibility / Сумісність станції"
+description: Report which readings work on your station and firmware.
+body:
+  - type: input
+    id: station
+    attributes:
+      label: "Station model / Модель станції"
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: "Firmware version, if known / Версія прошивки, якщо відома"
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: "Overlay version / Версія оверлею"
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: "Available or missing readings / Доступні або відсутні показники"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: "Diagnostic report / Діагностичний звіт"
+      description: "Paste from ⋯ → Station → Copy diagnostic report. / Вставте з ⋯ → Станція → Копіювати діагностичний звіт."
+      render: json

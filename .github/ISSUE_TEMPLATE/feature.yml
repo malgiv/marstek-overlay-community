@@ -1,0 +1,15 @@
+name: "Feature request / Пропозиція"
+description: Describe a problem and the improvement you would like.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: "What would you like to do? / Що ви хочете зробити?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: "Suggested change / Пропонована зміна"
+    validations:
+      required: false
