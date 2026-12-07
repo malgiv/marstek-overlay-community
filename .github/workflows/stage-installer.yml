@@ -1,0 +1,17 @@
+name: Attach verified installer
+on:
+  push:
+    branches: [release/stage-1.5.1]
+permissions:
+  contents: write
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'd2ce085ca72d658c4d199083176d100f9d0d95ca58dcb72702fca6aac8cb4f63  dist/MarstekOverlaySetup-1.5.1.exe' | sha256sum -c -
+          cp dist/MarstekOverlaySetup-1.5.1.exe dist/MarstekOverlaySetup.exe
+          gh release upload v1.5.1 dist/*.exe
