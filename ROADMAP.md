@@ -23,6 +23,12 @@ Released battery diagnostics and Venus A bypass estimates are documented in the 
 - Once the elapsed time exceeds five minutes, turn the glyph red and stop energy animations. Continue showing the last sample and retrying. Restore green, refresh the timestamp and resume eligible motion on the next valid reading.
 - Before the first reading show a dash for the time. Respect animation preferences. Test skipped polls, exactly five minutes, just beyond five minutes and recovery in both layouts.
 
+## 1.5.x — Compact status beside the Windows 11 notification area (planned)
+
+- Prototype an optional, click-through status strip in unused taskbar space immediately left of the tray chevron on the primary display. Windows 11 has no supported API for reserving an inline text slot there. Use a separate window and verify placement on supported builds.
+- Show charge and backup output at a glance, for example **54% · 139 W**. Use the same telemetry as the HUD and tray tooltip. Mark stale data and show a dash for missing readings.
+- Keep the tray icon and its detailed tooltip independently available. Hide the strip when space is occupied, the taskbar auto-hides or a fullscreen window is active. Check icon alignment, display scaling, monitor changes and Explorer restarts before release.
+
 ## 1.6 — Event history and battery sessions
 
 - Timestamp permission changes, sustained stops and resumptions, temperatures around each event, last contact, and gaps. Add a copyable event summary and last reported Wi-Fi signal when available.
